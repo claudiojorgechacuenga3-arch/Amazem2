@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Ficha de Armazém | Gestão Profissional</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: #eef2f0;
+            padding: 24px 20px;
+        }
+
+        .dashboard {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        /* cabeçalho limpo e profissional */
+        .header {
+            background: linear-gradient(135deg, #2c3e2f, #1e3a2e);
+            color: white;
+            padding: 20px 28px;
+            border-radius: 28px;
+            margin-bottom: 30px;
+            box-shadow: 0 12px 18px -8px rgba(0,0,0,0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .header h1 {
+            font-weight: 600;
+            font-size: 1.9rem;
+            letter-spacing: -0.3px;
+            font-family: 'Segoe UI', system-ui;
+        }
+
+        .badge-date {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(4px);
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        /* cartões de métricas (4 cards agora) */
+        .metric-cards {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .card-metric {
+            flex: 1;
+            min-width: 180px;
+            background: white;
+            border-radius: 28px;
+            padding: 18px 22px;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.05);
+            transition: all 0.2s;
+            border-left: 6px solid;
+        }
+
+        .card-metric h3 {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+            color: #5a6e5a;
+            margin-bottom: 10px;
+        }
+
+        .card-metric .value {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #1f2e1b;
+        }
+
+        .card-metric small {
+            font-size: 0.8rem;
+            color: #5f6c5a;
+        }
+
+        .stock-card { border-left-color: #2b7a3e; }
+        .vendas-un-card { border-left-color: #e67e22; }
+        .valor-stock-card { border-left-color: #2c6e9e; }
+        .valor-vendas-card { border-left-color: #9b59b6; }
+
+        /* dois painéis: formulário + inventário */
+        .two-columns {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 28px;
+            margin-bottom: 30px;
+        }
+
+        .form-panel {
+            flex: 1.2;
+            min-width: 260px;
+            background: white;
+            border-radius: 28px;
+            padding: 24px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+        }
+
+        .list-panel {
+            flex: 2.5;
+            background: white;
+            border-radius: 28px;
+            padding: 20px 24px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+        }
+
+        .form-panel h3, .list-panel h3 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 18px;
+            color: #2c3e2f;
+            border-left: 5px solid #b0c4a2;
+            padding-left: 14px;
+        }
+
+        input, button {
+            width: 100%;
+            padding: 12px 14px;
+            margin: 8px 0 12px 0;
+            border-radius: 60px;
+            border: 1px solid #cfdfcd;
+            font-size: 1rem;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #2b7a3e;
+            box-shadow: 0 0 0 3px rgba(43,122,62,0.2);
+        }
+
+        button {
+            background: #2b7a3e;
+            color: white;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        button:hover {
+            background: #1f642f;
+            transform: translateY(-1px);
+        }
+
+        /* lista de produtos estilo cartão limpo */
+        .product-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            max-height: 500px;
+            overflow-y: auto;
+            padding-right: 6px;
+        }
+
+        .product-card {
+            background: #fefaf5;
+            border-radius: 20px;
+            padding: 16px 20px;
+            border: 1px solid #e9e0d3;
+            transition: all 0.2s;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .product-info {
+            flex: 3;
+        }
+
+        .product-name {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: #2b4427;
+        }
+
+        .product-details {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin-top: 6px;
+            font-size: 0.85rem;
+            color: #4e5e49;
+        }
+
+        .product-details span {
+            background: #eef3ea;
+            padding: 4px 12px;
+            border-radius: 40px;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-vender {
+            background: #e67e22;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            width: auto;
+            margin: 0;
+        }
+
+        .btn-vender:hover {
+            background: #d35400;
+        }
+
+        .btn-excluir {
+            background: #b33b2c;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            width: auto;
+            margin: 0;
+        }
+
+        .btn-excluir:hover {
+            background: #962d1f;
+        }
+
+        .valor-item {
+            font-weight: 700;
+            color: #2c6e2f;
+            background: #e1f3e1;
+            padding: 6px 12px;
+            border-radius: 60px;
+            font-size: 0.9rem;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 40px 20px;
+            color: #8f9a8b;
+            font-style: italic;
+        }
+
+        .footer {
+            margin-top: 40px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #6b705c;
+            border-top: 1px solid #d4cfc1;
+            padding-top: 24px;
+            letter-spacing: 0.5px;
+        }
+
+        @media (max-width: 760px) {
+            .product-card {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+            .product-actions {
+                width: 100%;
+                justify-content: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard">
+    <!-- cabeçalho apenas com "Ficha de Armazém" - sem ícones nem padaria -->
+    <div class="header">
+        <h1>Ficha de Armazém</h1>
+        <div class="badge-date" id="dataAtual"></div>
+    </div>
+
+    <!-- 4 cards: Stock total (unidades), Total de Vendas (unidades), Valor em Armazém, Valor Total das Vendas (receita) -->
+    <div class="metric-cards">
+        <div class="card-metric stock-card">
+            <h3>📦 STOCK TOTAL (UN)</h3>
+            <div class="value" id="totalUnidadesStock">0</div>
+            <small>unidades disponíveis</small>
+        </div>
+        <div class="card-metric vendas-un-card">
+            <h3>📈 TOTAL DE VENDAS</h3>
+            <div class="value" id="totalVendasAcumulado">0</div>
+            <small>unidades já vendidas</small>
+        </div>
+        <div class="card-metric valor-stock-card">
+            <h3>💰 VALOR EM ARMÁZEM</h3>
+            <div class="value" id="valorTotalStock">0 MT</div>
+            <small>valor do stock atual</small>
+        </div>
+        <div class="card-metric valor-vendas-card">
+            <h3>💵 VALOR TOTAL DAS VENDAS</h3>
+            <div class="value" id="valorTotalVendas">0 MT</div>
+            <small>receita bruta acumulada</small>
+        </div>
+    </div>
+
+    <!-- área principal: entrada e listagem -->
+    <div class="two-columns">
+        <div class="form-panel">
+            <h3>➕ Registrar produto</h3>
+            <input type="text" id="nome" placeholder="Nome do produto" autocomplete="off">
+            <input type="number" id="quantidade" placeholder="Quantidade">
+            <input type="number" id="preco" placeholder="Preço unitário (MT)" step="0.01">
+            <button onclick="adicionarProduto()">Adicionar ao Armazém</button>
+        </div>
+
+        <div class="list-panel">
+            <h3>📋 Inventário ativo</h3>
+            <div id="lista" class="product-grid">
+                <div class="empty-message">Nenhum produto no armazém. Adicione itens acima.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        powered by Cláudio J. C. · Gestão de Armazém & Vendas
+    </div>
+</div>
+
+<script>
+    // Estrutura de dados: cada produto guarda quantidade, preço e unidadesVendidas (histórico)
+    let produtos = []; // cada produto: { id, nome, quantidade, preco, unidadesVendidas }
+
+    let nextId = 1;
+
+    // Carregar dados do localStorage
+    window.onload = function () {
+        carregarDados();
+        atualizarDataAtual();
+        atualizarLista();
+    };
+
+    function atualizarDataAtual() {
+        const hoje = new Date();
+        const options = { year: 'numeric', month: 'long', day: 'numeric' };
+        const dataFormatada = hoje.toLocaleDateString('pt-PT', options);
+        document.getElementById("dataAtual").innerHTML = `📅 ${dataFormatada}`;
+    }
+
+    function carregarDados() {
+        const dadosSalvos = localStorage.getItem("fichaArmazemCompleta");
+        if (dadosSalvos) {
+            const parsed = JSON.parse(dadosSalvos);
+            if (Array.isArray(parsed) && parsed.length) {
+                produtos = parsed;
+                let precisaUpdate = false;
+                for (let p of produtos) {
+                    if (p.unidadesVendidas === undefined) {
+                        p.unidadesVendidas = 0;
+                        precisaUpdate = true;
+                    }
+                    if (p.id === undefined) {
+                        p.id = nextId++;
+                        precisaUpdate = true;
+                    } else if (p.id >= nextId) {
+                        nextId = p.id + 1;
+                    }
+                }
+                if (precisaUpdate) salvarDados();
+            } else {
+                iniciarProdutosExemplo();
+            }
+        } else {
+            iniciarProdutosExemplo();
+        }
+    }
+
+    // Exemplo inicial para demonstrar (apenas dados fictícios)
+    function iniciarProdutosExemplo() {
+        produtos = [
+            { id: nextId++, nome: "Pão Francês", quantidade: 45, preco: 2.50, unidadesVendidas: 28 },
+            { id: nextId++, nome: "Croissant", quantidade: 22, preco: 3.20, unidadesVendidas: 15 },
+            { id: nextId++, nome: "Bolo de Chocolate", quantidade: 8, preco: 18.90, unidadesVendidas: 6 }
+        ];
+        salvarDados();
+    }
+
+    function salvarDados() {
+        localStorage.setItem("fichaArmazemCompleta", JSON.stringify(produtos));
+    }
+
+    // Atualiza os 4 cards: stock (unidades), total vendas (unidades), valor em armazém, valor total das vendas (receita)
+    function atualizarMetricas() {
+        let totalUnidades = 0;
+        let totalVendasUnidades = 0;
+        let valorStockMonetario = 0;
+        let valorTotalVendasReceita = 0;
+
+        for (let p of produtos) {
+            totalUnidades += p.quantidade;
+            const vendasProd = p.unidadesVendidas || 0;
+            totalVendasUnidades += vendasProd;
+            valorStockMonetario += p.quantidade * p.preco;
+            // Receita total gerada por esse produto: unidadesVendidas * precoUnitario
+            valorTotalVendasReceita += vendasProd * p.preco;
+        }
+
+        document.getElementById("totalUnidadesStock").innerText = totalUnidades;
+        document.getElementById("totalVendasAcumulado").innerText = totalVendasUnidades;
+        document.getElementById("valorTotalStock").innerHTML = valorStockMonetario.toFixed(2) + " MT";
+        document.getElementById("valorTotalVendas").innerHTML = valorTotalVendasReceita.toFixed(2) + " MT";
+    }
+
+    function adicionarProduto() {
+        let nomeInput = document.getElementById("nome").value.trim();
+        let quantidadeInput = parseInt(document.getElementById("quantidade").value);
+        let precoInput = parseFloat(document.getElementById("preco").value);
+
+        if (!nomeInput) {
+            alert("Por favor, insira o nome do produto.");
+            return;
+        }
+        if (isNaN(quantidadeInput) || quantidadeInput <= 0) {
+            alert("Quantidade deve ser um número maior que zero.");
+            return;
+        }
+        if (isNaN(precoInput) || precoInput <= 0) {
+            alert("Preço deve ser um valor positivo (ex: 2.50).");
+            return;
+        }
+
+        const novoProduto = {
+            id: nextId++,
+            nome: nomeInput,
+            quantidade: quantidadeInput,
+            preco: precoInput,
+            unidadesVendidas: 0
+        };
+        produtos.push(novoProduto);
+        salvarDados();
+        atualizarLista();
+
+        // limpar campos
+        document.getElementById("nome").value = "";
+        document.getElementById("quantidade").value = "";
+        document.getElementById("preco").value = "";
+    }
+
+    function venderProduto(idProduto) {
+        const index = produtos.findIndex(p => p.id === idProduto);
+        if (index === -1) return;
+
+        const produto = produtos[index];
+        if (produto.quantidade <= 0) {
+            alert(`Estoque insuficiente de "${produto.nome}". Adicione mais unidades.`);
+            return;
+        }
+
+        let qtdVenda = prompt(`Venda de ${produto.nome}\nEstoque atual: ${produto.quantidade} unidades\nPreço unitário: ${produto.preco.toFixed(2)} MT\n\nQuantidade vendida:`);
+        if (qtdVenda === null) return;
+
+        qtdVenda = parseInt(qtdVenda);
+        if (isNaN(qtdVenda) || qtdVenda <= 0) {
+            alert("Digite uma quantidade válida (maior que zero).");
+            return;
+        }
+        if (qtdVenda > produto.quantidade) {
+            alert(`Quantidade indisponível! Estoque atual: ${produto.quantidade} unidades.`);
+            return;
+        }
+
+        // Registrar venda: reduz stock, incrementa contador de vendas
+        produto.quantidade -= qtdVenda;
+        produto.unidadesVendidas = (produto.unidadesVendidas || 0) + qtdVenda;
+
+        salvarDados();
+        atualizarLista();
+
+        const totalVenda = (qtdVenda * produto.preco).toFixed(2);
+        alert(`Venda registada!\nProduto: ${produto.nome}\nQuantidade: ${qtdVenda}\nValor total: ${totalVenda} MT`);
+    }
+
+    function removerProduto(idProduto) {
+        const produto = produtos.find(p => p.id === idProduto);
+        if (!produto) return;
+        const confirmacao = confirm(`Tem certeza que deseja remover "${produto.nome}" do armazém?\nTodo o histórico de vendas será apagado.`);
+        if (confirmacao) {
+            produtos = produtos.filter(p => p.id !== idProduto);
+            salvarDados();
+            atualizarLista();
+        }
+    }
+
+    function atualizarLista() {
+        const container = document.getElementById("lista");
+        container.innerHTML = "";
+
+        if (!produtos.length) {
+            container.innerHTML = '<div class="empty-message">Nenhum produto cadastrado. Adicione itens no formulário.</div>';
+            atualizarMetricas();
+            return;
+        }
+
+        const sorted = [...produtos].sort((a,b) => a.nome.localeCompare(b.nome));
+
+        for (let prod of sorted) {
+            const valorTotalProduto = prod.quantidade * prod.preco;
+            const vendasUnidade = prod.unidadesVendidas || 0;
+            const totalVendidoValor = (vendasUnidade * prod.preco).toFixed(2);
+
+            const produtoDiv = document.createElement("div");
+            produtoDiv.className = "product-card";
+
+            produtoDiv.innerHTML = `
+                <div class="product-info">
+                    <div class="product-name">${escapeHtml(prod.nome)}</div>
+                    <div class="product-details">
+                        <span>📦 Stock: <strong>${prod.quantidade}</strong> un</span>
+                        <span>💰 ${prod.preco.toFixed(2)} MT / un</span>
+                        <span class="valor-item">💵 Valor stock: ${valorTotalProduto.toFixed(2)} MT</span>
+                        <span>📊 Vendas: ${vendasUnidade} un (≈ ${totalVendidoValor} MT)</span>
+                    </div>
+                </div>
+                <div class="product-actions">
+                    <button class="btn-vender" data-id="${prod.id}">Vender</button>
+                    <button class="btn-excluir" data-id="${prod.id}">Remover</button>
+                </div>
+            `;
+
+            container.appendChild(produtoDiv);
+        }
+
+        // Event listeners para botões
+        document.querySelectorAll('.btn-vender').forEach(btn => {
+            const id = parseInt(btn.getAttribute('data-id'));
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                venderProduto(id);
+            });
+        });
+
+        document.querySelectorAll('.btn-excluir').forEach(btn => {
+            const id = parseInt(btn.getAttribute('data-id'));
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                removerProduto(id);
+            });
+        });
+
+        atualizarMetricas();
+    }
+
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // Expor funções globais
+    window.adicionarProduto = adicionarProduto;
+    window.venderProduto = venderProduto;
+    window.removerProduto = removerProduto;
+
+    // Garantir métricas após carregamento
+    setTimeout(() => {
+        atualizarMetricas();
+    }, 10);
+</script>
+</body>
+</html>
